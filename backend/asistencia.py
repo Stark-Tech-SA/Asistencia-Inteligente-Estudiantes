@@ -1,17 +1,18 @@
 import json
 import os
 from datetime import datetime, time
+from pathlib import Path
 from typing import Dict, List, Optional
 
 import gspread
-from gspread.exceptions import WorksheetNotFound
+from gspread.exceptions import SpreadsheetNotFound, WorksheetNotFound
 
 
 class GoogleSheetsService:
     def __init__(self) -> None:
         self.spreadsheet_name = os.getenv("GOOGLE_SHEETS_NAME", "AsistenciaEscolar")
         self.client = self._build_client()
-        self.sheet = self.client.open(self.spreadsheet_name)
+        self.sheet = self._open_spreadsheet(self.spreadsheet_name)
         self.ws_estudiantes = self._get_or_create_worksheet(
             "Estudiantes", ["ID", "Nombre", "Curso", "Correo_Padre"]
         )
@@ -24,10 +25,36 @@ class GoogleSheetsService:
         creds_file = os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE", "service_account.json")
 
         if creds_json:
-            creds_info = json.loads(creds_json)
+            try:
+                creds_info = json.loads(creds_json)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(
+                    "GOOGLE_SERVICE_ACCOUNT_JSON no contiene un JSON válido."
+                ) from exc
             return gspread.service_account_from_dict(creds_info)
 
-        return gspread.service_account(filename=creds_file)
+        creds_path = Path(creds_file)
+        if not creds_path.exists():
+            raise RuntimeError(
+                "No se encontró el archivo de credenciales de Google Sheets. "
+                f"Ruta esperada: '{creds_path}'.\n"
+                "Solución:\n"
+                "1) Descarga la llave JSON del Service Account en Google Cloud.\n"
+                "2) Guarda el archivo como 'service_account.json' en la raíz del proyecto, "
+                "o cambia GOOGLE_SERVICE_ACCOUNT_FILE en tu .env.\n"
+                "3) Comparte tu Google Sheet con el correo del Service Account."
+            )
+
+        return gspread.service_account(filename=str(creds_path))
+
+    def _open_spreadsheet(self, name: str):
+        try:
+            return self.client.open(name)
+        except SpreadsheetNotFound as exc:
+            raise RuntimeError(
+                "No se encontró el spreadsheet de Google Sheets con nombre "
+                f"'{name}'. Verifica GOOGLE_SHEETS_NAME y permisos del Service Account."
+            ) from exc
 
     def _get_or_create_worksheet(self, title: str, headers: List[str]):
         try:
