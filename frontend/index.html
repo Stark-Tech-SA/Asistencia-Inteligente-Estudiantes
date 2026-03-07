@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asistencia Escolar QR</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://unpkg.com/html5-qrcode" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="scanner.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Registro de Asistencia por QR</h1>
+
+      <section class="panel">
+        <label for="docente">Docente</label>
+        <input id="docente" type="text" placeholder="Nombre del docente" />
+
+        <div class="actions">
+          <button id="btnScan">Iniciar escaneo</button>
+          <button id="btnStop" class="secondary">Detener</button>
+        </div>
+
+        <div id="reader"></div>
+
+        <div id="resultado" class="resultado hidden">
+          <h2>Último registro</h2>
+          <p><strong>Estudiante:</strong> <span id="nombreEstudiante">-</span></p>
+          <p><strong>Hora:</strong> <span id="horaRegistro">-</span></p>
+          <p><strong>Estado:</strong> <span id="estadoRegistro">-</span></p>
+          <p id="mensaje"></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Dashboard del día</h2>
+        <div class="grid-stats">
+          <article><span>Total</span><strong id="stTotal">0</strong></article>
+          <article><span>Presentes</span><strong id="stPresentes">0</strong></article>
+          <article><span>Tardes</span><strong id="stTardes">0</strong></article>
+          <article><span>Ausentes</span><strong id="stAusentes">0</strong></article>
+          <article><span>% Asistencia</span><strong id="stPorcentaje">0%</strong></article>
+        </div>
+        <canvas id="chartCursos" height="220"></canvas>
+      </section>
+    </main>
+  </body>
+</html>
